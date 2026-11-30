@@ -1,0 +1,7 @@
+numpy
+pandas
+ollama
+rank-bm25
+deepeval
+gradio
+notebook
