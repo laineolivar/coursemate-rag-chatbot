@@ -8,6 +8,15 @@ CourseMate was developed as a collaborative Work Integrated Learning project for
 
 The prototype retrieves relevant passages from a curated knowledge base and uses a local language model to generate answers grounded in the retrieved evidence. It is designed to abstain when supporting information is insufficient.
 
+## Project Demonstration
+
+The following demonstration showcases CourseMate's interactive
+Gradio interface and evidence-grounded question answering.
+
+
+https://github.com/user-attachments/assets/853ffb35-fb7a-4854-b085-46dc314fa702
+
+
 ## Features
 
 - BM25 lexical retrieval, semantic retrieval and hybrid retrieval using Reciprocal Rank Fusion (RRF)
