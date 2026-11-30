@@ -1,66 +1,194 @@
 # CourseMate — University RAG Chatbot
 
+A locally hosted Retrieval-Augmented Generation (RAG) chatbot for university program information, with comparative retrieval experiments, LLM evaluation and an interactive Gradio interface.
+
 ## Overview
 
-CourseMate is a locally hosted Retrieval-Augmented Generation (RAG) chatbot designed to help prospective students, current students and parents/guardians access university program information through natural language queries.
+CourseMate was developed as a collaborative Work Integrated Learning project for the Master of Data Science at RMIT University in 2026. It helps prospective students, current students and parents or guardians find information about selected university programs through natural-language questions.
 
-Developed as a collaborative Work Integrated Learning project for the Master of Data Science at RMIT University in 2026, the project investigates the effectiveness of different retrieval strategies and evaluates the reliability of LLM-generated responses.
+The prototype retrieves relevant passages from a curated knowledge base and uses a local language model to generate answers grounded in the retrieved evidence. It is designed to abstain when supporting information is insufficient.
 
-## Key Features
+## Features
 
-- Natural language question answering
-- Local LLM inference using Ollama and Llama 3.2
-- BM25, semantic and hybrid retrieval comparison
-- Reciprocal Rank Fusion (RRF)
-- Evidence-grounded answer generation
-- Out-of-knowledge-base abstention
+- BM25 lexical retrieval, semantic retrieval and hybrid retrieval using Reciprocal Rank Fusion (RRF)
+- Local answer generation with Llama 3.2 via Ollama
+- Semantic embeddings using Nomic Embed Text
 - Interactive Gradio chatbot interface
 - Retrieval, generation, robustness and readability evaluation
-
-## Technology Stack
-
-Python, Jupyter Notebook, Ollama, Llama 3.2, Nomic Embed Text, rank_bm25, DeepEval, Gradio, pandas, Git and GitHub.
+- Persona-level performance analysis and error analysis
 
 ## System Architecture
 
-1. A user submits a natural language question.
-2. The retrieval pipeline identifies relevant passages from the knowledge base.
-3. The top-ranked passages are incorporated into the generation prompt.
-4. Llama 3.2 generates an evidence-grounded response or attempts to abstain when evidence is insufficient.
-5. The response is displayed through the Gradio interface.
+```mermaid
+flowchart TD
+    A[User question] --> B[Retrieval pipeline]
+    K[Curated knowledge base] --> B
+    B --> C[Top 3 evidence passages]
+    C --> D[Prompt construction]
+    D --> E[Llama 3.2 via Ollama]
+    E --> F[Answer or abstention]
+    F --> G[Gradio interface]
+```
+
+The refined prototype uses semantic retrieval, selected after comparison with BM25 and hybrid retrieval.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Language and environment | Python, Jupyter Notebook |
+| Data processing | pandas, NumPy |
+| Lexical retrieval | rank-bm25 |
+| Semantic retrieval | nomic-embed-text |
+| Hybrid retrieval | Reciprocal Rank Fusion |
+| Generation | Ollama, llama3.2:3b |
+| Generation evaluation | DeepEval, qwen3:1.7b |
+| Interface | Gradio |
+| Version control | Git, GitHub |
+
+## Repository Structure
+
+| File | Description |
+|---|---|
+| [01_walert_reproduction.ipynb](01_walert_reproduction.ipynb) | Reproduction of the Walert retrieval and generation pipeline |
+| [02_baseline_evaluation.ipynb](02_baseline_evaluation.ipynb) | Initial BM25 retrieval and generation evaluation |
+| [03_coursemate_rag.ipynb](03_coursemate_rag.ipynb) | Integrated retrieval comparison, evaluation and Gradio interface |
+| `passages_WIL20.csv` | Curated program-information passages |
+| `topics_WIL20.csv` | Evaluation questions and persona metadata |
+| `qrels_WIL20.txt` | Ground-truth relevance judgements |
+| [requirements.txt](requirements.txt) | Python dependencies |
+
+## Getting Started
+
+### Prerequisites
+
+- Python and Jupyter Notebook
+- [Ollama](https://ollama.com/download), installed and running locally
+- The final project datasets, placed alongside the notebooks
+
+### 1. Download the Repository
+
+Use **Code → Download ZIP** on GitHub, extract the archive and open a terminal in the extracted directory.
+
+### 2. Install Dependencies
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+On Windows, activate the environment using `.venv\Scripts\activate` instead.
+
+### 3. Download the Ollama Models
+
+```bash
+ollama pull llama3.2:3b
+ollama pull nomic-embed-text
+ollama pull qwen3:1.7b
+```
+
+Ensure Ollama is running on `http://localhost:11434` before executing the notebooks.
+
+### 4. Run CourseMate
+
+```bash
+jupyter notebook
+```
+
+Open `03_coursemate_rag.ipynb` and execute the relevant cells in order.
+
+The final Gradio section launches the chatbot. For local-only use, change:
+
+```python
+demo.launch(share=True)
+```
+
+to:
+
+```python
+demo.launch(share=False)
+```
+
+The evaluation cells may take considerable time on local hardware and generate CSV result files in the working directory.
+
+To run the optional Walert reproduction notebook, obtain `collection.csv`, `topics.csv` and `qrels.txt` from the [original Walert project](https://github.com/rmit-ir/walert), subject to its data-sharing terms.
 
 ## Evaluation Framework
 
-The prototype was evaluated using 45 knowledge-base passages and 70 test questions, comprising 51 answerable questions and 19 out-of-knowledge-base questions across three user personas.
+The knowledge base contains 45 curated passages covering selected RMIT Design and Business programs.
 
-Evaluation included Hit@3, Recall@3, NDCG@3, Answer Relevancy, Faithfulness, abstention, hallucination and readability metrics.
+The final evaluation set contains 70 questions: 51 answerable and 19 out-of-knowledge-base (out-of-KB) questions.
 
-## Key Findings
+| Persona | Answerable | Out-of-KB |
+|---|---:|---:|
+| Prospective student | 20 | 9 |
+| Current student | 19 | 8 |
+| Parent/guardian | 12 | 2 |
+| **Total** | **51** | **19** |
 
-Semantic retrieval achieved the strongest overall retrieval performance and was selected for the refined prototype. Improved retrieval did not necessarily translate into improved answer relevancy, highlighting the importance of evaluating retrieval and generation independently.
+### Retrieval Performance
+
+| Method | Hit@3 | Recall@3 | NDCG@3 |
+|---|---:|---:|---:|
+| BM25 | 0.804 | 0.735 | 0.706 |
+| Hybrid | 0.843 | 0.784 | 0.767 |
+| **Semantic** | **0.882** | **0.843** | **0.781** |
+
+Semantic retrieval improved Hit@3 by 7.8 percentage points over BM25, increasing successful top-three retrievals from 41 to 45 of 51 answerable questions.
+
+### Generation Evaluation
+
+DeepEval was applied to a stratified sample of 12 answerable questions, with four questions per persona.
+
+| Metric | BM25 | Semantic |
+|---|---:|---:|
+| Answer Relevancy | 0.861 | 0.847 |
+| Faithfulness | 0.972 | 1.000 |
+
+Faithfulness improved while Answer Relevancy decreased slightly. This illustrates why retrieval and generation quality should be evaluated independently.
+
+The small sample and automated LLM judge limit generalisability. The faithfulness score does not establish universal factual accuracy.
+
+### Robustness and Readability
+
+| Metric | Reported Result |
+|---|---:|
+| Robustness accuracy | 88.6% |
+| Out-of-KB abstention | 73.7% |
+| False abstention | 5.9% |
+| Flesch Reading Ease | 19.41 |
+| Flesch-Kincaid Grade Level | 18.06 |
+
+The system attempted answers to 26.3% of unsupported questions, and readability scores indicated that responses were relatively complex. Both findings identify opportunities for further refinement.
 
 ## My Contributions
 
-- Reproduced the initial Walert retrieval pipeline.
-- Implemented and refined the RAG pipeline.
-- Implemented and compared BM25, semantic and hybrid retrieval.
-- Conducted retrieval evaluation and persona-level performance analysis.
-- Evaluated answer relevancy and faithfulness using DeepEval.
-- Developed the interactive Gradio chatbot interface.
+- Reproduced the initial Walert RAG pipeline.
+- Implemented and refined the CourseMate retrieval and generation pipeline.
+- Compared BM25, semantic and hybrid retrieval using quantitative metrics.
+- Analysed retrieval performance across user personas.
+- Conducted generation evaluation using DeepEval and a local LLM judge.
+- Developed the interactive Gradio interface.
 - Documented evaluation findings, limitations and technical recommendations.
 
 ## Limitations and Future Work
 
-- Limited knowledge-base coverage.
-- Small generation evaluation sample due to computational constraints.
-- Inconsistent abstention for unsupported questions.
-- High linguistic complexity of generated responses.
-- Further evaluation with real users is required.
+- Expand knowledge-base coverage beyond the selected programs.
+- Address program-specific retrieval failures.
+- Improve abstention behaviour for unsupported questions.
+- Simplify generated responses to improve accessibility.
+- Expand generation evaluation and improve reproducibility.
+- Conduct user testing to assess practical usefulness.
 
-## Acknowledgements
+## Contributors and Acknowledgements
 
-Developed collaboratively by Ghislaine Olivar, Sara Joshi, Zois Stavrakas and Suzy Doan as part of COSC2669 — Case Studies in Data Science at RMIT University.
+CourseMate was developed collaboratively by Ghislaine Olivar, Sara Joshi, Zois Stavrakas and Suzy Doan as part of COSC2669 — Case Studies in Data Science at RMIT University.
 
-The initial retrieval approach was informed by the Walert research project (https://doi.org/10.1145/3627508.3638309).
+The initial implementation was informed by the [Walert repository](https://github.com/rmit-ir/walert) and its [associated research paper](https://doi.org/10.1145/3627508.3638309).
 
-CourseMate is an academic research prototype and is not an official RMIT service.
+## Disclaimer
+
+CourseMate is an academic research prototype, not an official RMIT advisory service. Program information and generated answers should be verified against official university sources before being used for academic or enrolment decisions.
